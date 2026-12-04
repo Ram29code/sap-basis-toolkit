@@ -1,0 +1,27 @@
+name: SAP Basis Toolkit Tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Validate Bash syntax
+        run: bash -n scripts/sap_health_check.sh
+
+      - name: Test invalid instance number
+        run: |
+          rc=0
+          bash scripts/sap_health_check.sh invalid || rc=$?
+          test "$rc" -eq 2
+
+      - name: Confirm tests passed
+        run: echo "All basic tests passed"
+        
